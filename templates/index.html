@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPredict: AI Disease Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* --- Light Background & Dark Card Theme Color Palette --- */
+        :root {
+            --bg-light-page: #e9efff; /* A very light, subtle blueish-grey for the overall page background */
+            --card-bg-dark: #2a2a4a; /* Dark card background (retained from previous dark theme) */
+            --border-dark: #3a3a5e; /* Darker border/separator for dark cards */
+            --text-light-on-dark: #e0e0e0; /* Light text for readability on dark cards */
+            --text-medium-on-dark: #a0a0c0; /* Medium text for secondary info on dark cards */
+            
+            --primary-color: #5d5b8d; /* A muted purple-blue accent */
+            --accent-green: #2ecc71; /* Green for success/mild */
+            --accent-yellow: #f1c40f; /* Yellow for warning/moderate */
+            --accent-red: #e74c3c; /* Red for danger/severe */
+            --highlight-blue: #007bff; /* For links/interactive elements */
+            
+            --shadow-subtle: rgba(0, 0, 0, 0.1);
+            --shadow-medium: rgba(0, 0, 0, 0.2);
+            --shadow-strong: rgba(0, 0, 0, 0.35);
+
+            /* Text colors for the light page background, if content is directly on body */
+            --text-dark-on-light: #333; 
+            --text-medium-on-light: #666;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-light-page); /* Apply the light page background color here */
+            color: var(--text-dark-on-light); /* Default text color on bright background */
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+
+            /* Removed background image for a clean bright color */
+        }
+
+        .main-content-wrapper {
+            /* Removed overlay background, now just a wrapper for layout */
+            padding: 40px; /* More padding for a less congested feel */
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: transparent; /* Main container itself is transparent now */
+            padding: 0; /* Remove padding here, cards handle it */
+            border-radius: 0; /* Remove border-radius */
+            box-shadow: none; /* Remove box-shadow */
+            max-width: 1400px; /* Wider for full page feel */
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 0.8fr; /* 3 columns */
+            gap: 30px; /* Increased gap for less congested feel */
+            box-sizing: border-box;
+            align-items: start;
+        }
+
+        .header {
+            grid-column: span 3; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #d0d0d5; /* Lighter border for header */
+            margin-bottom: 30px;
+            color: var(--text-dark-on-light);
+        }
+        .header .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 2em; /* Larger logo */
+            color: var(--text-dark-on-light);
+        }
+        .header .logo i {
+            color: var(--primary-color);
+            font-size: 1.2em;
+        }
+        .header .nav-icons i {
+            font-size: 1.4em; /* Larger icons */
+            color: var(--text-medium-on-light);
+            margin-left: 20px; /* More space */
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .header .nav-icons i:hover {
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-light-on-dark); /* Headers inside dark cards are light */
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-dark);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2 i {
+            color: var(--primary-color);
+            font-size: 0.9em;
+        }
+
+        .card-section {
+            background-color: var(--card-bg-dark); /* Dark card background */
+            padding: 25px; /* More internal padding */
+            border-radius: 15px; /* Slightly larger border-radius */
+            box-shadow: 0 8px 25px var(--shadow-medium); /* More prominent shadow */
+            transition: all 0.3s ease-in-out;
+            min-height: 150px; /* Ensure cards have some height */
+        }
+        .card-section.emergency-card {
+            background-color: #3e2a4a; /* Slightly different background for emergency card */
+            border: 1px solid #5a3a5e;
+        }
+
+        /* --- Responsive Layout --- */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+                gap: 25px;
+            }
+            .header {
+                grid-column: span 2;
+            }
+            .emergency-location-column {
+                grid-column: span 2; 
+            }
+            .main-content-wrapper {
+                padding: 30px;
+            }
+        }
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .header {
+                grid-column: span 1;
+                flex-direction: column;
+                gap: 15px;
+                padding-bottom: 15px;
+                margin-bottom: 20px;
+            }
+            .header .nav-icons {
+                text-align: center;
+            }
+            h2 {
+                font-size: 1.2em;
+            }
+            .input-column, .results-column, .emergency-location-column {
+                grid-column: span 1;
+            }
+            .main-content-wrapper {
+                padding: 20px;
+            }
+        }
+
+        /* --- Symptom Input Column --- */
+        .input-column { }
+        .symptom-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-light-on-dark);
+            font-size: 0.95em;
+        }
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            resize: vertical;
+            min-height: 90px;
+            background-color: #20203a; 
+            color: var(--text-light-on-dark);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        textarea::placeholder {
+            color: var(--text-medium-on-dark);
+        }
+        textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(93, 91, 141, 0.25);
+            outline: none;
+        }
+        .nlp-status {
+            display: block;
+            font-size: 0.8em;
+            color: var(--text-medium-on-dark);
+            margin-top: -5px;
+            margin-bottom: 20px;
+        }
+
+        .symptom-checkboxes {
+            display: flex;
+            flex-direction: column; 
+            gap: 8px;
+            margin-bottom: 15px;
+            max-height: 300px; /* Increased height */
+            overflow-y: auto;
+            border: 1px solid var(--border-dark);
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #20203a;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.1);
+        }
+        .symptom-checkboxes::-webkit-scrollbar { width: 8px; }
+        .symptom-checkboxes::-webkit-scrollbar-thumb { background-color: var(--primary-color); border-radius: 4px; }
+        .symptom-checkboxes::-webkit-scrollbar-track { background-color: var(--card-bg-dark); } /* Changed scrollbar track */
+
+
+        .symptom-checkboxes .symptom-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-dark);
+        }
+        .symptom-checkboxes .symptom-item:last-child {
+            border-bottom: none;
+        }
+        .symptom-checkboxes .symptom-item label {
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--text-light-on-dark);
+            font-weight: 400;
+            font-size: 0.95em;
+        }
+        .symptom-checkboxes .symptom-item input[type="checkbox"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--primary-color);
+            border-radius: 4px;
+            background-color: transparent;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .symptom-checkboxes .symptom-item input[type="checkbox"]::before {
+            content: "\f00c"; 
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 14px;
+            color: white;
+            transform: scale(0);
+            transition: transform 0.2s ease-in-out;
+        }
+        .symptom-checkboxes .symptom-item input[type="checkbox"]:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .symptom-checkboxes .symptom-item input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+
+        .symptom-actions button {
+            background-color: var(--card-bg-dark);
+            color: var(--text-light-on-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .symptom-actions button:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+
+        #selected-symptoms-summary {
+            background-color: #20203a;
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+        #selected-symptoms-summary h3 {
+            margin-top: 0;
+            color: var(--text-light-on-dark);
+            font-size: 1em;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .selected-symptom-tag {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+            display: inline-flex; 
+            align-items: center;
+            gap: 5px;
+            margin: 4px;
+        }
+        .selected-symptom-tag i {
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: transform 0.2s;
+        }
+        .selected-symptom-tag i:hover {
+            transform: scale(1.2);
+        }
+        .placeholder-text {
+            color: var(--text-medium-on-dark);
+            font-style: italic;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .dynamic-details-card {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid var(--border-dark);
+            border-radius: 12px;
+            background-color: var(--card-bg-dark);
+            box-shadow: 0 2px 10px var(--shadow-subtle); /* Changed to subtle */
+            display: none;
+        }
+        .dynamic-details-card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--text-light-on-dark);
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        .symptom-detail-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 15px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-dark);
+        }
+        .symptom-detail-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0;}
+        .symptom-detail-item span {
+            font-weight: 500;
+            color: var(--text-light-on-dark);
+            flex-basis: 120px;
+            flex-shrink: 0;
+            font-size: 0.9em;
+        }
+        .symptom-detail-item select {
+            padding: 8px 10px;
+            border: 1px solid var(--border-dark);
+            border-radius: 6px;
+            font-size: 0.85em;
+            background-color: #20203a;
+            color: var(--text-light-on-dark);
+            flex-grow: 1;
+            min-width: 100px;
+            max-width: 150px;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23a0a0c0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.6-6.4H18.9c-5%200-9.6%202-13.6%206.4-4%204-6.4%209.6-6.4%2016.9%200%207.2%202.4%2012.9%206.4%2016.9l118%20118c4%204%209.6%206.4%2016.9%206.4s12.9-2.4%2016.9-6.4l118-118c4-4%206.4-9.6%206.4-16.9%200-7.2-2.4-12.9-6.4-16.9z%22%2F%3E%3C%2Fsvg%3E'); 
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 10px;
+        }
+
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 14px 25px; /* Larger buttons */
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em; /* Larger font */
+            width: 100%;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            margin-top: 25px; /* More space */
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(93, 91, 141, 0.3);
+        }
+        button:hover {
+            background-color: #4a4870;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(93, 91, 141, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(93, 91, 141, 0.2);
+        }
+
+        .secondary-button {
+            background-color: var(--highlight-blue); /* Changed secondary button to highlight blue */
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+        }
+        .secondary-button:hover {
+            background-color: #0069d9;
+            box-shadow: 0 6px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        /* --- Loading Spinner --- */
+        .loading-spinner {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--primary-color);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.2em;
+        }
+        .loading-spinner i {
+            font-size: 1.5em;
+        }
+
+        /* --- Results Dashboard Column --- */
+        .results-column { }
+        #results-display {
+            min-height: 200px; /* Increased min-height */
+        }
+        .prediction-item {
+            background-color: #20203a; /* Darker background for individual prediction items */
+            border: 1px solid var(--border-dark);
+            padding: 20px; /* More padding */
+            margin-bottom: 20px; /* More margin */
+            border-radius: 12px;
+            box-shadow: 0 2px 10px var(--shadow-subtle); /* Changed to subtle */
+        }
+        .prediction-item .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .prediction-item strong {
+            color: var(--text-light-on-dark);
+            font-size: 1.3em; /* Larger disease name */
+            font-weight: 700;
+        }
+        .prediction-item .confidence-score {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 1em;
+            color: var(--text-medium-on-dark);
+        }
+        .prediction-item .confidence-score span {
+            font-weight: bold;
+            color: var(--accent-green);
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 18px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            margin-left: 10px;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.15);
+        }
+        .severity-Mild { background-color: var(--accent-green); }
+        .severity-Moderate { background-color: var(--accent-yellow); color: var(--bg-dark); }
+        .severity-Severe { background-color: var(--accent-red); }
+
+        .disease-description {
+            font-style: italic;
+            color: var(--text-medium-on-dark);
+            margin-top: 8px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .detailed-recommendations {
+            background-color: #20203a;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-dark);
+            font-size: 0.9em;
+            color: var(--text-light-on-dark);
+        }
+        .detailed-recommendations strong {
+            color: var(--primary-color);
+        }
+        .detailed-recommendations ul {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+        .detailed-recommendations li {
+            padding: 7px 0;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .detailed-recommendations li:last-child { margin-bottom: 0;}
+
+        .overall-recommendations {
+            margin-top: 25px;
+            padding: 20px;
+            border-top: 1px solid var(--border-dark);
+            background-color: #20203a;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px var(--shadow-subtle); /* Changed to subtle */
+        }
+        .overall-recommendations h3 {
+            margin-top: 0;
+            color: var(--text-light-on-dark);
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+        .overall-recommendations p {
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            color: var(--text-medium-on-dark);
+        }
+        .overall-recommendations p.emergency {
+            color: var(--accent-red);
+            font-weight: bold;
+            font-size: 1.05em;
+            animation: pulse 1.5s infinite;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #view-detailed-report-btn {
+            margin-top: 30px; /* More space */
+        }
+
+
+        /* --- Suggested Follow-ups --- */
+        #suggested-follow-ups-section {
+            display: none;
+            margin-top: 25px; /* More space */
+        }
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .follow-up-tag {
+            background-color: #3e4a3e; 
+            color: #90ee90; 
+            padding: 7px 14px;
+            border-radius: 22px;
+            font-size: 0.9em;
+            font-weight: 500;
+            border: 1px solid #4a5a4a;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .follow-up-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.2);
+        }
+
+
+        /* --- Emergency & Location Column --- */
+        .emergency-location-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px; /* More gap */
+        }
+        #hospital-section {
+            display: none; 
+        }
+        #hospital-map {
+            height: 300px; /* Taller map */
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-dark);
+            box-shadow: 0 2px 10px var(--shadow-subtle); /* Changed to subtle */
+        }
+        #hospital-list-container {
+            max-height: 250px; /* Taller list */
+            overflow-y: auto;
+            border: 1px solid var(--border-dark);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #20203a;
+        }
+        #hospital-list > div {
+            background-color: #2a2a4a;
+            padding: 12px;
+            border: 1px solid #3a3a5e;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+        }
+        #hospital-list > div:hover {
+            background-color: #3a3a5e;
+            transform: translateX(3px);
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.1);
+        }
+        .hospital-distance {
+            font-weight: bold;
+            color: var(--accent-red);
+            white-space: nowrap;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+        .map-note {
+            font-size: 0.8em;
+            color: var(--text-medium-on-dark);
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* --- Other Utilities --- */
+        .error-message {
+            color: var(--accent-red);
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #4a2a2a;
+            border: 1px solid #5a3a3a;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .error-message i {
+            font-size: 1.3em;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="main-content-wrapper">
+        <div class="container">
+            <div class="header">
+                <div class="logo"><i class="fas fa-stethoscope"></i> MediPredict</div>
+                <div class="nav-icons">
+                    <i class="fas fa-bell" title="Notifications"></i>
+                    <i class="fas fa-cog" title="Settings"></i>
+                    <i class="fas fa-user-circle" title="Profile"></i>
+                </div>
+            </div>
+
+            <div class="input-column card-section">
+                <h2><i class="fas fa-pencil-alt"></i> Symptom Input</h2>
+                <form id="symptomForm">
+                    <div class="symptom-input-group">
+                        <label for="symptoms_text"><i class="fas fa-file-alt"></i> Describe your symptoms...</label>
+                        <textarea id="symptoms_text" name="symptoms_text" placeholder="e.g., 'I have a high fever, a dry cough, and a sore throat for three days with some body aches.'"></textarea>
+                        <span class="nlp-status">NLP-powered</span>
+                    </div>
+
+                    <p style="color: var(--text-medium-on-dark); margin-top: 20px;"><i class="fas fa-list-ul"></i> Select common symptoms:</p>
+                    <div class="symptom-checkboxes">
+                        {% for symptom in known_symptoms %}
+                        <div class="symptom-item">
+                            <label>
+                                <input type="checkbox" name="symptom_checkbox" value="{{ symptom }}">
+                                <span>{{ symptom }}</span>
+                            </label>
+                            <div class="symptom-actions">
+                                </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div id="selected-symptoms-summary" style="display: none;">
+                        <h3><i class="fas fa-tags"></i> Selected Symptoms:</h3>
+                        <div class="selected-tag-container" id="current-symptoms-tags">
+                            <p class="placeholder-text" style="text-align: left; margin: 0; padding: 0;">No symptoms selected yet.</p>
+                        </div>
+                    </div>
+
+                    <div id="dynamic-symptom-details" class="dynamic-details-card" style="display: none;">
+                        <h3><i class="fas fa-sliders-h"></i> Add Details (Severity & Duration)</h3>
+                        <div id="symptom-detail-inputs">
+                            <p class="placeholder-text">Details for selected/described symptoms will appear here.</p>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="analyzeBtn"><i class="fas fa-brain"></i> Analyze Symptoms</button>
+                </form>
+                <div id="loading" class="loading-spinner" style="display: none;"><i class="fas fa-spinner fa-spin"></i> Analyzing symptoms...</div>
+            </div>
+
+            <div class="results-column card-section">
+                <h2><i class="fas fa-chart-bar"></i> Results Dashboard</h2>
+                <div id="results-display">
+                    <p style="color: var(--text-medium-on-dark); text-align: center; padding: 30px;">Your disease predictions and recommendations will appear here after analysis.</p>
+                </div>
+                <button id="view-detailed-report-btn" class="secondary-button" style="display: none;"><i class="fas fa-file-invoice"></i> View Detailed Report</button>
+
+                <div id="detailed-report-content" class="card-section" style="display: none; margin-top: 25px;">
+                    <h3><i class="fas fa-file-alt"></i> Comprehensive Analysis Report</h3>
+                    <p style="color: var(--text-medium-on-dark);">This section would display more granular details, potentially including:</p>
+                    <ul style="color: var(--text-medium-on-dark); margin-left: 20px;">
+                        <li>In-depth medical explanation for each predicted disease.</li>
+                        <li>Prevalence statistics and risk factors.</li>
+                        <li>More extensive symptom matching and diagnostic criteria.</li>
+                        <li>Advanced treatment options and prognosis.</li>
+                        <li>Links to external medical resources for further reading.</li>
+                        <li>A consolidated view of all symptoms with their recorded severity and duration.</li>
+                    </ul>
+                    <div id="detailed-symptom-summary">
+                        <h4 style="color: var(--text-light-on-dark); margin-top: 20px; border-bottom: 1px dashed var(--border-dark); padding-bottom: 8px;">Your Symptoms in Detail:</h4>
+                        <div id="detailed-symptom-list">
+                            <p style="color: var(--text-medium-on-dark);">No detailed symptom data to display yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="emergency-location-column">
+                <div id="hospital-section" class="card-section emergency-card">
+                    <h2><i class="fas fa-hospital-alt"></i> Emergency & Location</h2>
+                    <div id="hospital-map"></div>
+                    <div id="hospital-list-container">
+                        <div id="hospital-list">
+                            <p style="color: var(--text-medium-on-dark);">Loading nearest facilities...</p>
+                        </div>
+                    </div>
+                    <button onclick="getDirectionsToSelectedHospital()"><i class="fas fa-directions"></i> Get Directions</button>
+                    <button class="emergency-alert-button" onclick="alert('Emergency Alert Triggered! Please call emergency services immediately if you feel your condition is severe.')"><i class="fas fa-exclamation-triangle"></i> Emergency Alert</button>
+                    <p class="map-note">
+                        *Map displays nearby facilities based on your location. Always confirm availability and suitability directly with the facility.
+                    </p>
+                </div>
+                
+                <div id="suggested-follow-ups-section" class="card-section" style="display: none;">
+                    <h2><i class="fas fa-lightbulb"></i> Suggested Follow-ups</h2>
+                    <div id="follow-up-tags" class="tag-container">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places&callback=initMap"></script>
+
+    <script>
+        // --- Global Map Variables ---
+        let map;
+        let userLocation = null; 
+        let hospitalMarkers = [];
+        let infoWindow;
+        let selectedHospitalLocation = null;
+        let selectedHospitalName = '';
+        let selectedHospitalAddress = '';
+        let selectedHospitalDistance = '';
+
+        const symptomCheckboxes = document.querySelectorAll('input[name="symptom_checkbox"]');
+        const symptomDetailsDiv = document.getElementById('symptom-detail-inputs');
+        const dynamicDetailsCard = document.getElementById('dynamic-symptom-details');
+        const symptomsTextarea = document.getElementById('symptoms_text');
+        const currentSymptomsTagsDiv = document.getElementById('current-symptoms-tags');
+        
+        // --- Map Initialization ---
+        function initMap() {
+            const defaultCenter = { lat: 34.0522, lng: -118.2437 }; // Los Angeles
+            userLocation = defaultCenter; 
+
+            map = new google.maps.Map(document.getElementById('hospital-map'), {
+                center: defaultCenter,
+                zoom: 12,
+                gestureHandling: 'cooperative',
+                styles: [ /* Dark Map Style for Aesthetics */
+                    { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
+                    { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
+                    { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
+                    { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#d59563" }] },
+                    { featureType: "poi", elementType: "labels.text.fill", stylers: [{ color: "#d59563" }] },
+                    { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#263c3f" }] },
+                    { featureType: "poi.park", elementType: "labels.text.fill", stylers: [{ color: "#6b9a76" }] },
+                    { featureType: "road", elementType: "geometry", stylers: [{ color: "#38414e" }] },
+                    { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#212a37" }] },
+                    { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#9ca5b3" }] },
+                    { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#746855" }] },
+                    { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#1f2835" }] },
+                    { featureType: "road.highway", elementType: "labels.text.fill", stylers: [{ color: "#f3d19c" }] },
+                    { featureType: "transit", elementType: "geometry", stylers: [{ color: "#2f3948" }] },
+                    { featureType: "transit.station", elementType: "labels.text.fill", stylers: [{ color: "#d59563" }] },
+                    { featureType: "water", elementType: "geometry", stylers: [{ color: "#17263c" }] },
+                    { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#515c6d" }] },
+                    { featureType: "water", elementType: "labels.text.stroke", stylers: [{ color: "#17263c" }] },
+                ]
+            });
+            infoWindow = new google.maps.InfoWindow();
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                        };
+                        map.setCenter(userLocation);
+                        new google.maps.Marker({
+                            position: userLocation,
+                            map: map,
+                            title: "Your Location",
+                            icon: {
+                                path: google.maps.SymbolPath.CIRCLE,
+                                scale: 8,
+                                fillColor: 'var(--primary-color)',
+                                fillOpacity: 0.9,
+                                strokeColor: '#fff',
+                                strokeWeight: 2
+                            }
+                        });
+                    },
+                    () => {
+                        console.warn("Geolocation failed or permission denied. Using default location.");
+                    }
+                );
+            } else {
+                console.warn("Browser doesn't support Geolocation. Using default location.");
+            }
+        }
+
+        // --- Hospital Map & List Functions ---
+        function clearHospitalMarkers() {
+            hospitalMarkers.forEach(marker => marker.setMap(null));
+            hospitalMarkers = [];
+        }
+
+        async function loadAndDisplayHospitals() {
+            document.getElementById('hospital-list').innerHTML = '<p style="color: var(--text-medium-on-dark);"><i class="fas fa-spinner fa-spin"></i> Loading nearest facilities...</p>';
+            clearHospitalMarkers();
+
+            let lat = userLocation ? userLocation.lat : null;
+            let lng = userLocation ? userLocation.lng : null;
+
+            let response;
+            if (lat !== null && lng !== null) {
+                response = await fetch(`/get_hospitals?lat=${lat}&lon=${lng}`);
+            } else {
+                response = await fetch('/get_hospitals'); 
+                document.getElementById('hospital-list').innerHTML = '<p class="error-message"><i class="fas fa-exclamation-triangle"></i> Cannot get your location. Displaying default nearby facilities.</p>';
+            }
+
+            const data = await response.json();
+            
+            let hospitalListHtml = '';
+            if (data.hospitals && data.hospitals.length > 0) {
+                data.hospitals.forEach((h, index) => {
+                    const hospitalPos = { lat: h.lat, lng: h.lon };
+                    const marker = new google.maps.Marker({
+                        position: hospitalPos,
+                        map: map,
+                        title: h.name,
+                        label: {
+                            text: String.fromCharCode(65 + index), 
+                            color: '#fff',
+                            fontWeight: 'bold',
+                        },
+                        icon: {
+                            path: google.maps.SymbolPath.CIRCLE, 
+                            scale: 10,
+                            fillColor: 'var(--accent-red)', 
+                            fillOpacity: 0.8,
+                            strokeColor: '#fff',
+                            strokeWeight: 2,
+                        }
+                    });
+
+                    marker.addListener('click', () => {
+                        infoWindow.setContent(`<strong>${h.name}</strong><br>${h.address}<br>${h.distance}`);
+                        infoWindow.open(map, marker);
+                        selectedHospitalLocation = hospitalPos;
+                        selectedHospitalName = h.name;
+                        selectedHospitalAddress = h.address;
+                        selectedHospitalDistance = h.distance;
+                    });
+                    hospitalMarkers.push(marker);
+
+                    hospitalListHtml += `
+                        <div onclick="panToHospital(${h.lat}, ${h.lon}, '${h.name.replace(/'/g, "\\'")}', '${h.address.replace(/'/g, "\\'")}', '${h.distance.replace(/'/g, "\\'")}')">
+                            <div>
+                                <strong>${String.fromCharCode(65 + index)}. ${h.name}</strong><br>
+                                <span style="color:var(--text-medium-on-dark); font-size:0.9em;">${h.address}</span>
+                            </div>
+                            <span class="hospital-distance">${h.distance}</span>
+                        </div>
+                    `;
+                });
+                map.setCenter(userLocation || hospitalMarkers[0].getPosition());
+                map.setZoom(13); 
+
+            } else {
+                hospitalListHtml = '<p class="error-message"><i class="fas fa-hospital-slash"></i> No facilities found or API error. Please check your location services and API key.</p>';
+            }
+            document.getElementById('hospital-list').innerHTML = hospitalListHtml;
+        }
+
+        function panToHospital(lat, lng, name, address, distance) {
+            const position = { lat: lat, lng: lng };
+            map.panTo(position);
+            map.setZoom(15); 
+            infoWindow.setContent(`<strong>${name}</strong><br>${address}<br>${distance}`);
+            const marker = hospitalMarkers.find(m => m.getPosition().lat() === lat && m.getPosition().lng() === lng);
+            if (marker) {
+                infoWindow.open(map, marker);
+            }
+            selectedHospitalLocation = position;
+            selectedHospitalName = name;
+            selectedHospitalAddress = address;
+            selectedHospitalDistance = distance;
+        }
+
+        function getDirectionsToSelectedHospital() {
+            if (selectedHospitalLocation) {
+                const userLat = userLocation ? userLocation.lat : '';
+                const userLng = userLocation ? userLocation.lng : '';
+                // Note: This URL might need adjustment based on specific Google Maps app behavior across devices.
+                window.open(`https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${selectedHospitalLocation.lat},${selectedHospitalLocation.lng}&travelmode=driving`, '_blank');
+            } else {
+                alert("Please select a facility from the list or map to get directions.");
+            }
+        }
+
+        // --- Dynamic Symptom Detail Generation & Summary ---
+        function cleanSymptomName(symptom) {
+            return symptom.replace(/[^a-zA-Z0-9]/g, '');
+        }
+
+        function updateSelectedSymptomsSummary() {
+            const selected = Array.from(symptomCheckboxes)
+                                .filter(cb => cb.checked)
+                                .map(cb => cb.value);
+            const nlpText = symptomsTextarea.value.trim();
+            const allSymptoms = [];
+
+            if (nlpText) {
+                allSymptoms.push("Described Symptoms (NLP)");
+            }
+            allSymptoms.push(...selected);
+
+            if (allSymptoms.length > 0) {
+                document.getElementById('selected-symptoms-summary').style.display = 'block';
+                currentSymptomsTagsDiv.innerHTML = allSymptoms.map(symptom => `
+                    <span class="selected-symptom-tag" data-symptom="${symptom}">
+                        ${symptom} 
+                        <i class="fas fa-times-circle" onclick="removeSymptomFromSummary(event, '${symptom.replace(/'/g, "\\'")}')"></i>
+                    </span>
+                `).join('');
+            } else {
+                document.getElementById('selected-symptoms-summary').style.display = 'none';
+                currentSymptomsTagsDiv.innerHTML = '<p class="placeholder-text" style="text-align: left; margin: 0; padding: 0;">No symptoms selected yet.</p>';
+            }
+        }
+
+        function removeSymptomFromSummary(event, symptom) {
+            event.stopPropagation();
+            if (symptom === "Described Symptoms (NLP)") {
+                symptomsTextarea.value = '';
+            } else {
+                const checkbox = document.querySelector(`input[type="checkbox"][value="${symptom.replace(/'/g, "\\'") }"]`);
+                if (checkbox) {
+                    checkbox.checked = false;
+                }
+            }
+            updateDynamicSymptomDetails(); 
+            updateSelectedSymptomsSummary(); 
+        }
+
+        function updateDynamicSymptomDetails() {
+            const selected = Array.from(symptomCheckboxes)
+                                .filter(cb => cb.checked)
+                                .map(cb => cb.value);
+
+            const symptomDetailsHtml = [];
+
+            const nlpText = symptomsTextarea.value.trim();
+            if (nlpText) {
+                const currentNlpSeverity = document.querySelector('select[name="nlp_severity"]')?.value || '';
+                const currentNlpDuration = document.querySelector('select[name="nlp_duration"]')?.value || '';
+
+                symptomDetailsHtml.push(`
+                    <div class="symptom-detail-item" id="nlp_text_details">
+                        <span>Described Symptoms (NLP)</span>
+                        <select name="nlp_severity" class="form-select">
+                            <option value="">Severity</option>
+                            <option value="mild" ${currentNlpSeverity === 'mild' ? 'selected' : ''}>Mild</option>
+                            <option value="moderate" ${currentNlpSeverity === 'moderate' ? 'selected' : ''}>Moderate</option>
+                            <option value="severe" ${currentNlpSeverity === 'severe' ? 'selected' : ''}>Severe</option>
+                        </select>
+                        <select name="nlp_duration" class="form-select">
+                            <option value="">Duration</option>
+                            <option value="hours" ${currentNlpDuration === 'hours' ? 'selected' : ''}>Hours</option>
+                            <option value="dayplus" ${currentNlpDuration === 'dayplus' ? 'selected' : ''}>1-3 Days</option>
+                            <option value="weekplus" ${currentNlpDuration === 'weekplus' ? 'selected' : ''}>1 Week+</option>
+                            <option value="monthplus" ${currentNlpDuration === 'monthplus' ? 'selected' : ''}>1 Month+</option>
+                        </select>
+                    </div>
+                `);
+            }
+
+            selected.forEach(symptom => {
+                const cleanName = cleanSymptomName(symptom);
+                const currentSeverity = document.querySelector(`select[name="${cleanName}_severity"]`)?.value || '';
+                const currentDuration = document.querySelector(`select[name="${cleanName}_duration"]`)?.value || '';
+
+                symptomDetailsHtml.push(`
+                    <div class="symptom-detail-item" id="${cleanName}_details">
+                        <span>${symptom}</span>
+                        <select name="${cleanName}_severity" class="form-select">
+                            <option value="">Severity</option>
+                            <option value="mild" ${currentSeverity === 'mild' ? 'selected' : ''}>Mild</option>
+                            <option value="moderate" ${currentSeverity === 'moderate' ? 'selected' : ''}>Moderate</option>
+                            <option value="severe" ${currentSeverity === 'severe' ? 'selected' : ''}>Severe</option>
+                        </select>
+                        <select name="${cleanName}_duration" class="form-select">
+                            <option value="">Duration</option>
+                            <option value="hours" ${currentDuration === 'hours' ? 'selected' : ''}>Hours</option>
+                            <option value="dayplus" ${currentDuration === 'dayplus' ? 'selected' : ''}>1-3 Days</option>
+                            <option value="weekplus" ${currentDuration === 'weekplus' ? 'selected' : ''}>1 Week+</option>
+                            <option value="monthplus" ${currentDuration === 'monthplus' ? 'selected' : ''}>1 Month+</option>
+                        </select>
+                    </div>
+                `);
+            });
+
+            symptomDetailsDiv.innerHTML = symptomDetailsHtml.join('');
+
+            if (selected.length > 0 || nlpText) {
+                dynamicDetailsCard.style.display = 'block';
+            } else {
+                dynamicDetailsCard.style.display = 'none';
+            }
+        }
+
+        // --- View Detailed Report Button Logic ---
+        document.getElementById('view-detailed-report-btn').addEventListener('click', function() {
+            const detailedReportContent = document.getElementById('detailed-report-content');
+            if (detailedReportContent.style.display === 'none' || !detailedReportContent.style.display) {
+                detailedReportContent.style.display = 'block';
+                this.innerHTML = '<i class="fas fa-chevron-up"></i> Hide Detailed Report';
+                
+                // Optional: Populate detailed symptom summary when showing the report
+                populateDetailedSymptomSummary();
+
+            } else {
+                detailedReportContent.style.display = 'none';
+                this.innerHTML = '<i class="fas fa-file-invoice"></i> View Detailed Report';
+            }
+        });
+
+        // Function to populate detailed symptom summary within the report
+        function populateDetailedSymptomSummary() {
+            const detailedSymptomList = document.getElementById('detailed-symptom-list');
+            detailedSymptomList.innerHTML = ''; // Clear previous content
+
+            const nlpText = symptomsTextarea.value.trim();
+            const symptomInputs = {}; // To store symptom details
+
+            // Get NLP details
+            if (nlpText) {
+                const nlpSeveritySelect = document.querySelector('select[name="nlp_severity"]');
+                const nlpDurationSelect = document.querySelector('select[name="nlp_duration"]');
+                symptomInputs["Described Symptoms (NLP)"] = {
+                    severity: nlpSeveritySelect ? nlpSeveritySelect.value : "Not specified",
+                    duration: nlpDurationSelect ? nlpDurationSelect.value : "Not specified"
+                };
+            }
+
+            // Get checkbox symptom details
+            symptomCheckboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    const cleanName = cleanSymptomName(checkbox.value);
+                    const severitySelect = document.querySelector(`select[name="${cleanName}_severity"]`);
+                    const durationSelect = document.querySelector(`select[name="${cleanName}_duration"]`);
+                    symptomInputs[checkbox.value] = {
+                        severity: severitySelect ? severitySelect.value : "Not specified",
+                        duration: durationSelect ? durationSelect.value : "Not specified"
+                    };
+                }
+            });
+
+            if (Object.keys(symptomInputs).length === 0) {
+                detailedSymptomList.innerHTML = '<p style="color: var(--text-medium-on-dark);">No detailed symptom data to display.</p>';
+                return;
+            }
+
+            let detailsHtml = '';
+            for (const symptomName in symptomInputs) {
+                const details = symptomInputs[symptomName];
+                // Capitalize first letter for display
+                const displaySeverity = details.severity.charAt(0).toUpperCase() + details.severity.slice(1);
+                const displayDuration = details.duration.charAt(0).toUpperCase() + details.duration.slice(1);
+
+                detailsHtml += `
+                    <p style="margin-bottom: 5px; color: var(--text-light-on-dark);">
+                        <strong>${symptomName}:</strong> 
+                        <span style="color: var(--text-medium-on-dark);">Severity: ${displaySeverity}, Duration: ${displayDuration.replace('plus', '+') }</span>
+                    </p>
+                `;
+            }
+            detailedSymptomList.innerHTML = detailsHtml;
+        }
+        // --- END New View Detailed Report Button Logic ---
+
+
+        // --- Modified Event Listeners ---
+
+        // Event Listeners for symptom changes
+        symptomCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                updateDynamicSymptomDetails();
+                updateSelectedSymptomsSummary();
+                // NEW: Hide detailed report content if symptom selection changes
+                document.getElementById('detailed-report-content').style.display = 'none';
+                document.getElementById('view-detailed-report-btn').innerHTML = '<i class="fas fa-file-invoice"></i> View Detailed Report';
+            });
+        });
+
+        symptomsTextarea.addEventListener('input', () => {
+            updateDynamicSymptomDetails();
+            updateSelectedSymptomsSummary();
+            // NEW: Hide detailed report content if symptom description changes
+            document.getElementById('detailed-report-content').style.display = 'none';
+            document.getElementById('view-detailed-report-btn').innerHTML = '<i class="fas fa-file-invoice"></i> View Detailed Report';
+        });
+
+        // Main form submission logic
+        document.getElementById('symptomForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('results-display').innerHTML = `
+                <p style="color: var(--text-medium-on-dark); text-align: center; padding: 30px;"><i class="fas fa-spinner fa-spin"></i> Analyzing symptoms and generating predictions...</p>
+            `; 
+            document.getElementById('view-detailed-report-btn').style.display = 'none';
+            document.getElementById('suggested-follow-ups-section').style.display = 'none';
+            document.getElementById('hospital-section').style.display = 'none';
+            // NEW: Hide detailed report on new analysis submission
+            document.getElementById('detailed-report-content').style.display = 'none'; 
+            document.getElementById('view-detailed-report-btn').innerHTML = '<i class="fas fa-file-invoice"></i> View Detailed Report'; // Reset button text
+
+            const formData = new FormData(this);
+            const response = await fetch('/predict', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+
+            document.getElementById('loading').style.display = 'none';
+
+            let resultsHtml = '';
+
+            if (data.error) {
+                resultsHtml += `<p class="error-message"><i class="fas fa-exclamation-triangle"></i> ${data.error}</p>`;
+            } else {
+                // --- Overall Recommendations ---
+                if (data.overall_recommendations && data.overall_recommendations.length > 0) {
+                    resultsHtml += '<div class="overall-recommendations"><h3>General Health Advice:</h3>';
+                    data.overall_recommendations.forEach(r => {
+                        const isEmergency = r.includes('**Emergency Alert**');
+                        resultsHtml += `<p class="${isEmergency ? 'emergency' : ''}">${r.replace(/\*\*(.*?)\*\*/g, '<strong><i class="fas fa-exclamation-triangle"></i> $1</strong>')}</p>`;
+                    });
+                    resultsHtml += '</div>';
+                }
+
+                // --- Detailed Predictions ---
+                resultsHtml += '<h3>Predicted Conditions:</h3>';
+                if (data.predictions && data.predictions.length > 0) {
+                    data.predictions.forEach((p, index) => {
+                        resultsHtml += `
+                            <div class="prediction-item">
+                                <div class="top-row">
+                                    <strong>${index + 1}. ${p.disease}</strong> 
+                                    <div class="confidence-score">
+                                        Confidence: <span>${p.confidence}</span>
+                                    </div>
+                                </div>
+                                <span class="severity-badge severity-${p.severity}">${p.severity}</span>
+                                <p class="disease-description">${p.description}</p>
+                                <div class="detailed-recommendations">
+                                    <strong>Recommendation:</strong> ${p.recommendations_list.join(' ')}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('view-detailed-report-btn').style.display = 'block';
+                } else {
+                    resultsHtml += '<p style="color: var(--text-medium-on-dark); text-align: center; padding: 20px;">No significant conditions predicted based on the provided symptoms. If symptoms persist or worsen, please consult a medical professional.</p>';
+                }
+
+                // --- Suggested Follow-ups ---
+                if (data.suggested_follow_ups && data.suggested_follow_ups.length > 0) {
+                    document.getElementById('suggested-follow-ups-section').style.display = 'block';
+                    const followUpTagsDiv = document.getElementById('follow-up-tags');
+                    followUpTagsDiv.innerHTML = '';
+                    data.suggested_follow_ups.forEach(symptom => {
+                        followUpTagsDiv.innerHTML += `<span class="follow-up-tag">${symptom}</span>`;
+                    });
+                } else {
+                     document.getElementById('suggested-follow-ups-section').style.display = 'none';
+                }
+
+                // --- Hospital Section (Conditional Display) ---
+                if (data.has_severe_condition) {
+                    document.getElementById('hospital-section').style.display = 'block';
+                    loadAndDisplayHospitals();
+                } else {
+                    document.getElementById('hospital-section').style.display = 'none';
+                }
+            }
+            document.getElementById('results-display').innerHTML = resultsHtml;
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDynamicSymptomDetails();
+            updateSelectedSymptomsSummary();
+        });
+    </script>
+</body>
+</html>

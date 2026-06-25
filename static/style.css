@@ -1,0 +1,131 @@
+/* Add to your existing style.css */
+
+/* --- NEW STYLES FOR DYNAMIC SYMPTOM DETAILS --- */
+.dynamic-details-card {
+    background-color: var(--hover-bg); /* Use a card-like background */
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 25px; /* Space from checkboxes */
+    margin-bottom: 25px; /* Space before button */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.dynamic-details-card h3 {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.3em;
+    color: var(--text-light);
+}
+
+.symptom-detail-item {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping on small screens */
+    align-items: center;
+    gap: 10px; /* Space between elements */
+    background-color: var(--input-bg);
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border: 1px solid var(--input-border);
+}
+
+.symptom-detail-item label {
+    margin-bottom: 0; /* Override default label margin */
+    font-weight: 500;
+    color: var(--text-light);
+    flex-shrink: 0; /* Prevent label from shrinking */
+}
+
+.symptom-detail-item select {
+    padding: 8px 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background-color: var(--hover-bg);
+    color: var(--text-light);
+    font-size: 0.95em;
+    flex-grow: 1; /* Allow selects to grow */
+    min-width: 100px; /* Ensure a minimum width */
+    appearance: none; /* Remove default dropdown arrow */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23b0b0b0%22%20d%3D%22M287%2C197.399L146.2%2C56.6C145.4%2C55.8%2C144.6%2C55.4%2C143.8%2C55.4C143%2C55.4%2C142.2%2C55.8%2C141.4%2C56.6L0.6%2C197.399c-1.6%2C1.6-1.6%2C4.1%2C0%2C5.7s4.1%2C1.6%2C5.7%2C0l137.5-137.5l137.5%2C137.5c1.6%2C1.6%2C4.1%2C1.6%2C5.7%2C0S288.6%2C198.999%2C287%2C197.399z%22%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 10px;
+    transition: border-color 0.3s ease;
+}
+
+.symptom-detail-item select:focus {
+    border-color: var(--primary-blue);
+    outline: none;
+}
+
+.placeholder-text {
+    color: var(--text-medium);
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+}
+
+/* --- NEW STYLES FOR SEVERITY PROGRESS BAR --- */
+.severity-progress-container {
+    width: 100%;
+    background-color: var(--input-bg);
+    border-radius: 5px;
+    height: 8px; /* Thinner progress bar */
+    overflow: hidden;
+    margin-top: 8px;
+    margin-bottom: 10px;
+}
+
+.severity-progress-bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease-out;
+}
+/* Colors for the progress bar based on severity */
+.severity-progress-bar.severity-Mild { background-color: var(--primary-green); }
+.severity-progress-bar.severity-Moderate { background-color: var(--primary-yellow); }
+.severity-progress-bar.severity-Severe { background-color: var(--primary-red); }
+
+/* --- NEW STYLES FOR "WHAT IF?" SECTION --- */
+#what-if-section {
+    background-color: var(--card-bg);
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    margin-top: 20px; /* Space it from the results */
+    display: none; /* Hidden by default, shown after results */
+    text-align: center;
+}
+#what-if-section h2 {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 10px;
+    font-size: 1.6em;
+}
+#what-if-section button {
+    width: auto; /* Allow button to size to content */
+    padding: 10px 20px;
+    margin-top: 15px;
+    font-size: 1em;
+    background-color: #6a5acd; /* A nice purple for innovation */
+}
+#what-if-section button:hover {
+    background-color: #5a4b9c;
+    box-shadow: 0 4px 10px rgba(106, 90, 205, 0.4);
+}
+
+/* Icons for headings and loaders */
+h2 .fas, h3 .fas, .error-message .fas, #loading .fas, p .fas {
+    margin-right: 8px;
+    color: var(--primary-blue); /* Default icon color */
+}
+.overall-recommendations h3 .fas { color: var(--primary-green); }
+#hospital-section h2 .fas { color: var(--primary-red); }
+#what-if-section h2 .fas { color: #6a5acd; }
+.error-message .fas { color: var(--primary-red); }
